@@ -1,0 +1,8 @@
+[build]
+  functions = "netlify/functions"
+
+# Vždy čerstvá verzia stránky – návštevníci nesmú dostať starý kalendár z cache.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
