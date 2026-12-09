@@ -10,8 +10,13 @@ bez hesla – stačí link.
   Lukáška / celú rodinu, odškrtávanie hotových úloh, presúvanie úloh, prílohy,
   fulltextové hľadanie, filtre, export zálohy, import, export .ics).
 - Zdieľané dáta nežijú v prehliadači, ale na serveri: funkcia
-  `netlify/functions/calendar.js` ukladá položky do Netlify Blobs
-  (store `rodinny-kalendar`, kľúč `items.json`).
+  `netlify/functions/calendar.mjs` (Functions v2) ukladá položky do
+  Netlify Blobs (store `rodinny-kalendar`, kľúč `items.json`).
+- Novinky (december 2026): úloha/udalosť môže mať viac členov naraz;
+  vlastní členovia sa pridávajú v časti „Členovia rodiny" a zdieľajú sa
+  ako skryté položky; pri vytváraní sa dá nastaviť opakovanie (denne,
+  týždenne, každé 2 týždne, mesačne), ktoré vytvorí sériu samostatných
+  položiek – úprava jednej z nich nemení ostatné.
 - Klient pri otvorení načíta zdieľané položky, každú zmenu hneď odošle na
   server a každých 15 sekúnd kontroluje, či niekto iný niečo nepridal
   alebo nezmenil. Konflikty sa riešia podľa `updatedAt` – novšia verzia
