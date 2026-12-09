@@ -331,6 +331,18 @@
     .day-add{display:none}
     .board{grid-template-columns:1fr}
   }
+  .person-pick .del{margin-left:6px;font-size:12px;line-height:1;color:var(--danger);font-weight:800;padding:2px 5px;border-radius:99px}
+  .person-pick .del:hover{background:var(--danger-soft)}
+  .people-tags{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}
+  .repeat-box{border:1px dashed var(--line);border-radius:12px;padding:12px;margin-bottom:13px;background:var(--surface-2)}
+  .repeat-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .repeat-row select,.repeat-row input[type=number],.repeat-row input[type=date]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+  .repeat-hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .add-member-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+  .add-member-row input[type=text],.add-member-row select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+  .add-member-row input[type=text]{flex:1;min-width:170px}
+  .member-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .member-name{font-weight:700;flex:1}
   @media print{
     .toolbar-right,.nav-row,.upcoming,.help,.toast,.family-hero,.member-filter,.board-add,.move-btn{display:none !important}
     body{background:#fff}
@@ -398,6 +410,14 @@
     <div class="board" id="board"></div>
   </section>
 
+  <section class="board-section" aria-label="Členovia rodiny">
+    <div class="board-head">
+      <h2>Členovia rodiny</h2>
+      <p>Tu si pridáš vlastného člena, napríklad svokru alebo starého otca. Uloží sa zdieľane, takže ho uvidia aj ostatní, a pri vytváraní úlohy ho vyberieš rovnako ako Moniku, Pavla alebo Lukáška.</p>
+    </div>
+    <div id="memberManage"></div>
+  </section>
+
   <section class="upcoming" id="upcomingSection">
     <h2>Najbližšie v rodine</h2>
     <div class="upcoming-list" id="upcomingList"></div>
@@ -408,7 +428,9 @@
       <h2>Ako rodinný kalendár funguje</h2>
       <ul>
         <li><strong>Udalosti</strong> – výlety, návštevy, krúžky. Klikni na deň v kalendári alebo na „Nová udalosť“ a priraď, koho sa týkajú.</li>
-        <li><strong>Úlohy</strong> – cez „Nová úloha“ zadáš, čo treba urobiť a pre koho: Moniku, Pavola, Lukáška alebo celú rodinu.</li>
+        <li><strong>Úlohy</strong> – cez „Nová úloha“ zadáš, čo treba urobiť a pre koho: Moniku, Pavola, Lukáška alebo celú rodinu. Môžeš zaškrtnúť aj viac ľudí naraz, napríklad Moniku aj Pavla.</li>
+        <li><strong>Vlastní členovia</strong> – dole v časti „Členovia rodiny“ pridáš napríklad svokru alebo starého otca, a potom ho vyberieš pri úlohe rovnako ako ostatných.</li>
+        <li><strong>Opakovanie</strong> – pri vytváraní úlohy alebo udalosti nastavíš, či sa má opakovať denne, každý týždeň, každé 2 týždne alebo každý mesiac.</li>
         <li><strong>Hotovo</strong> – úlohu odškrtneš krúžkom v prehľade úloh, priamo v kalendári alebo v jej detaile.</li>
         <li><strong>Presúvanie</strong> – úlohu pretiahni v kalendári na iný deň, alebo v detaile a v prehľade použi presun na zajtra či o týždeň.</li>
         <li><strong>Prílohy</strong> – ku každej udalosti aj úlohe pridáš fotky a súbory, napríklad pozvánku, zoznam alebo fotku nákupu.</li>
@@ -439,6 +461,33 @@
       <div style="margin-bottom:13px">
         <span class="f-label" id="personLabel">Koho sa to týka</span>
         <div class="person-picker" id="personPicker"></div>
+        <div class="add-member-row">
+          <input type="text" id="newMemberName" placeholder="Nový člen, napr. Svokra" maxlength="40">
+          <select id="newMemberColor" aria-label="Farba nového člena">
+            <option value="teal">Zelená</option>
+            <option value="pink">Ružová</option>
+            <option value="amber">Oranžová</option>
+            <option value="violet" selected>Fialová</option>
+            <option value="blue">Modrá</option>
+            <option value="red">Červená</option>
+          </select>
+          <button type="button" class="btn small" id="addMemberBtn">＋ Pridať člena</button>
+        </div>
+      </div>
+      <div class="repeat-box" id="repeatBox">
+        <span class="f-label">Opakovanie</span>
+        <div class="repeat-row">
+          <select id="fRepeat" aria-label="Opakovanie">
+            <option value="none" selected>Neopakovať</option>
+            <option value="day">Denne</option>
+            <option value="week">Každý týždeň</option>
+            <option value="biweek">Každé 2 týždne</option>
+            <option value="month">Každý mesiac</option>
+          </select>
+          <label>Počet opakovaní <input type="number" id="fRepeatCount" min="2" max="52" value="12"></label>
+          <label>alebo do <input type="date" id="fRepeatUntil"></label>
+        </div>
+        <p class="repeat-hint">Vytvorí sa séria samostatných položiek v rovnaký deň a čas. Úprava alebo zmazanie jednej z nich neskôr nezmení ostatné.</p>
       </div>
       <div class="row2">
         <label class="f"><span class="lbl">Dátum *</span><input type="date" id="fDate" required></label>
@@ -508,12 +557,78 @@
 (function(){
   "use strict";
   var LS_KEY = "jednoduchy-kalendar-events-v1";
-  var PEOPLE = [
+  var BASE_PEOPLE = [
     {id:"monika",  name:"Monika",  initial:"M", colorId:"pink"},
     {id:"pavol",   name:"Pavol",   initial:"P", colorId:"teal"},
     {id:"lukasek", name:"Lukáško", initial:"L", colorId:"amber"},
     {id:"rodina",  name:"Celá rodina", initial:"⌂", colorId:"violet"}
   ];
+  var PEOPLE = BASE_PEOPLE.slice();
+  function colorDot(colorId){ for(var i=0;i<COLORS.length;i++) if(COLORS[i].id===colorId) return COLORS[i].dot; return COLORS[0].dot; }
+  function customMembers(){ return events.filter(function(e){ return e.kind==="member"; }); }
+  function refreshPeople(){
+    PEOPLE = BASE_PEOPLE.slice();
+    customMembers().forEach(function(m){
+      PEOPLE.push({id:m.id, name:m.title, initial:(String(m.title||"?").trim().charAt(0)||"?").toUpperCase(), colorId:m.color||"violet", custom:true});
+    });
+  }
+  function isMemberItem(ev){ return !!ev && (ev.kind==="member" || (typeof ev.id==="string" && ev.id.indexOf("member-")===0)); }
+  function visibleEvents(){ return events.filter(function(e){ return !isMemberItem(e); }); }
+  function peopleOf(ev){
+    var ids = (ev && Array.isArray(ev.people) && ev.people.length) ? ev.people : [(ev && ev.person) || "rodina"];
+    var out = [];
+    ids.forEach(function(id){
+      if(id==="rodina"){ out.push(personOf("rodina")); return; }
+      var p = null; PEOPLE.forEach(function(x){ if(x.id===id) p = x; });
+      if(p) out.push(p);
+    });
+    if(!out.length) out.push(personOf("rodina"));
+    return out;
+  }
+  function peopleIds(ev){ return peopleOf(ev).map(function(p){ return p.id; }); }
+  function avatarHtml(p, big){
+    var bg = colorDot(p.colorId || "violet");
+    return '<span class="avatar'+(big?" lg":"")+'" style="background:'+bg+'">'+esc(p.initial)+'</span>';
+  }
+  function personTagHtml(p){
+    var c = colorOf({color:p.colorId || "violet"});
+    return '<span class="person-tag" style="background:'+c.bg+';color:'+c.dot+'"><span class="avatar" style="background:'+c.dot+'">'+esc(p.initial)+'</span>'+esc(p.name)+'</span>';
+  }
+  function peopleTagsHtml(ev){
+    return '<span class="people-tags">'+peopleOf(ev).map(personTagHtml).join("")+'</span>';
+  }
+  function encodeForServer(ev){
+    if(isMemberItem(ev)) return ev;
+    var out = {}; for(var k in ev) out[k] = ev[k];
+    var notes = String(ev.notes || "").replace(/\n?\[\[(people|repeat):[^\]]*\]\]/g, "").trim();
+    var extra = "";
+    var ids = peopleIds(ev);
+    if(ev.people && ev.people.length && (ev.people.length>1 || ev.people[0]!==ev.person || String(ev.people[0]).indexOf("member-")===0)) extra += "\n[[people:"+ids.join(",")+"]]";
+    if(ev.repeatGroup) extra += "\n[[repeat:"+ev.repeatGroup+"]]";
+    out.notes = extra ? (notes ? notes+"\n" : "") + extra.replace(/^\n/, "") : notes;
+    return out;
+  }
+  function repeatDates(startKey, mode, count, untilKey){
+    var out = [startKey];
+    var p = startKey.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    var origDay = d.getDate();
+    var guard = 0;
+    while(out.length < count && guard++ < 60){
+      if(mode==="day") d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+1);
+      else if(mode==="week") d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+7);
+      else if(mode==="biweek") d = new Date(d.getFullYear(), d.getMonth(), d.getDate()+14);
+      else if(mode==="month"){
+        var nd = new Date(d.getFullYear(), d.getMonth()+1, 1);
+        var last = new Date(nd.getFullYear(), nd.getMonth()+1, 0).getDate();
+        d = new Date(nd.getFullYear(), nd.getMonth(), Math.min(origDay, last));
+      } else break;
+      var k = toKey(d);
+      if(untilKey && k > untilKey) break;
+      out.push(k);
+    }
+    return out;
+  }
   var COLORS = [
     {id:"teal",   label:"Zelená",  bg:"#dcf0ec", dot:"#0e7a6d"},
     {id:"pink",   label:"Ružová",  bg:"#fbe7f0", dot:"#be4b7a"},
@@ -527,6 +642,7 @@
   var DAYS_SK = ["nedeľa","pondelok","utorok","streda","štvrtok","piatok","sobota"];
 
   var events = loadLocal();
+  refreshPeople();
   var cursor = new Date(); cursor.setDate(1);
   var view = "month";
   var query = "";
@@ -535,7 +651,7 @@
   var pendingFiles = [];
   var selectedColor = "teal";
   var formKind = "event";
-  var formPerson = "rodina";
+  var formPeople = ["rodina"];
   var detailId = null;
   var dragId = null;
 
@@ -562,23 +678,57 @@
     return out.slice(0,20);
   }
   function cleanEvent(ev){
-    if(!ev || !ev.title || !ev.date) return null;
+    if(!ev || !ev.title) return null;
+    var updatedAt = (typeof ev.updatedAt === "number" && ev.updatedAt > 0) ? Math.floor(ev.updatedAt) : Date.now();
+    if(ev.kind === "member" || (typeof ev.id === "string" && ev.id.indexOf("member-") === 0)){
+      return {
+        id: ev.id ? String(ev.id).slice(0,64) : "member-" + uid(),
+        kind: "member", person: "rodina", people: [], done: false,
+        title: String(ev.title).slice(0,100),
+        date: (ev.date && /^\d{4}-\d{2}-\d{2}$/.test(String(ev.date))) ? String(ev.date).slice(0,10) : todayKey(),
+        start: "", end: "", location: "", notes: "",
+        color: ev.color ? String(ev.color).slice(0,20) : "violet",
+        attachments: [], updatedAt: updatedAt
+      };
+    }
+    if(!ev.date) return null;
+    var notes = ev.notes ? String(ev.notes) : "";
+    var people = null, repeatGroup = "";
+    notes = notes.replace(/\n?\[\[people:([^\]]*)\]\]/, function(m, list){
+      people = list.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+      return "";
+    });
+    notes = notes.replace(/\n?\[\[repeat:([^\]]*)\]\]/, function(m, g){ repeatGroup = String(g).slice(0,64); return ""; });
+    notes = notes.trim();
+    if(!people){
+      people = Array.isArray(ev.people) ? ev.people.map(function(s){ return String(s); }).filter(Boolean) : null;
+    }
     var person = "rodina";
-    PEOPLE.forEach(function(p){ if(p.id === ev.person) person = p.id; });
+    if(people && people.length){
+      person = people.length === 1 ? people[0] : "rodina";
+    } else if(ev.person && typeof ev.person === "string" && ev.person){
+      person = ev.person;
+      people = [person];
+    } else {
+      people = ["rodina"];
+    }
+    if(typeof ev.repeatGroup === "string" && ev.repeatGroup) repeatGroup = ev.repeatGroup.slice(0,64);
     return {
       id: ev.id ? String(ev.id).slice(0,64) : uid(),
       kind: ev.kind === "task" ? "task" : "event",
       person: person,
+      people: people,
+      repeatGroup: repeatGroup,
       done: !!ev.done,
       title: String(ev.title).slice(0,300),
       date: String(ev.date).slice(0,10),
       start: ev.start ? String(ev.start).slice(0,5) : "",
       end: ev.end ? String(ev.end).slice(0,5) : "",
       location: ev.location ? String(ev.location).slice(0,300) : "",
-      notes: ev.notes ? String(ev.notes).slice(0,5000) : "",
+      notes: notes.slice(0,5000),
       color: ev.color ? String(ev.color).slice(0,20) : "teal",
       attachments: cleanAttachments(ev.attachments),
-      updatedAt: (typeof ev.updatedAt === "number" && ev.updatedAt > 0) ? Math.floor(ev.updatedAt) : Date.now()
+      updatedAt: updatedAt
     };
   }
   /* ---------- Zdieľané úložisko (serverové funkcie + úložisko) ---------- */
@@ -633,7 +783,7 @@
     if(!dels.length && !dirty.length) return;
     var chain = Promise.resolve();
     dels.forEach(function(t){ chain = chain.then(function(){ return postSync({action:"delete", id:t.id}); }); });
-    dirty.forEach(function(ev){ chain = chain.then(function(){ return postSync({action:"upsert", item:ev}).then(function(){ delete dirtyIds[ev.id]; }); }); });
+    dirty.forEach(function(ev){ chain = chain.then(function(){ return postSync({action:"upsert", item:encodeForServer(ev)}).then(function(){ delete dirtyIds[ev.id]; }); }); });
     chain.then(function(){
       if(dels.length){ try{ localStorage.removeItem(LS_DELETED); }catch(e){} }
       setOnline(true);
@@ -664,6 +814,7 @@
         events[events.indexOf(local)] = ev; byIdMap[ev.id] = ev; changed = true;
       }
     });
+    refreshPeople();
     return changed;
   }
   function pullFromServer(){
@@ -701,10 +852,15 @@
     return String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   }
   function matches(ev){
-    if(memberFilter !== "all" && ev.person !== memberFilter && ev.person !== "rodina") return false;
+    if(isMemberItem(ev)) return false;
+    if(memberFilter !== "all"){
+      var ids = peopleIds(ev);
+      if(ids.indexOf(memberFilter)===-1 && ids.indexOf("rodina")===-1) return false;
+    }
     if(!query) return true;
     var attachNames = (ev.attachments||[]).map(function(f){ return f.name||""; }).join(" ");
-    var hay = fold(ev.title+" "+(ev.location||"")+" "+(ev.notes||"")+" "+personOf(ev.person).name+" "+(isTask(ev)?"úloha":"udalosť")+" "+ev.date+" "+fmtDateSk(ev.date)+" "+attachNames);
+    var names = peopleOf(ev).map(function(p){ return p.name; }).join(" ");
+    var hay = fold(ev.title+" "+(ev.location||"")+" "+(ev.notes||"")+" "+names+" "+(isTask(ev)?"úloha":"udalosť")+" "+ev.date+" "+fmtDateSk(ev.date)+" "+attachNames);
     var words = fold(query).split(/\s+/).filter(Boolean);
     for(var i=0;i<words.length;i++){ if(hay.indexOf(words[i])===-1) return false; }
     return true;
@@ -740,7 +896,7 @@
   function render(){
     var y = cursor.getFullYear(), m = cursor.getMonth();
     document.getElementById("monthTitle").textContent = MONTHS[m]+" "+y;
-    var inMonth = events.filter(function(e){ return e.date.indexOf(y+"-"+pad(m+1))===0; });
+    var inMonth = visibleEvents().filter(function(e){ return e.date.indexOf(y+"-"+pad(m+1))===0; });
     var evCount = inMonth.filter(function(e){ return !isTask(e); }).length;
     var openTasks = inMonth.filter(function(e){ return isTask(e) && !e.done; }).length;
     var doneTasks = inMonth.filter(function(e){ return isTask(e) && e.done; }).length;
@@ -758,12 +914,13 @@
     renderAgenda();
     renderBoard();
     renderUpcoming();
+    renderMemberManage();
   }
 
   function renderHero(){
-    document.getElementById("heroCap").innerHTML = PEOPLE.slice(0,3).map(function(p){
-      var open = events.filter(function(e){ return isTask(e) && !e.done && e.person===p.id; }).length;
-      return '<span class="hero-chip"><span class="avatar '+p.id+'">'+p.initial+'</span>'+esc(p.name)+(open?' · '+open+' úloh'+(open>=2&&open<=4?'y':''):'')+'</span>';
+    document.getElementById("heroCap").innerHTML = BASE_PEOPLE.slice(0,3).map(function(p){
+      var open = events.filter(function(e){ return isTask(e) && !e.done && peopleIds(e).indexOf(p.id)>-1; }).length;
+      return '<span class="hero-chip">'+avatarHtml(p)+esc(p.name)+(open?' · '+open+' úloh'+(open>=2&&open<=4?'y':''):'')+'</span>';
     }).join("");
   }
 
@@ -772,8 +929,8 @@
     var html = '<span class="mf-label">Zobraziť</span>';
     html += '<button type="button" class="member-pill'+(memberFilter==="all"?" active":"")+'" data-mf="all">Všetci</button>';
     PEOPLE.forEach(function(p){
-      var open = events.filter(function(e){ return isTask(e) && !e.done && (e.person===p.id); }).length;
-      html += '<button type="button" class="member-pill '+p.id+(memberFilter===p.id?" active":"")+'" data-mf="'+p.id+'"><span class="avatar '+p.id+'">'+p.initial+'</span>'+esc(p.name)+(open?'<span class="count">'+open+' otvorené</span>':"")+'</button>';
+      var open = events.filter(function(e){ return isTask(e) && !e.done && peopleIds(e).indexOf(p.id)>-1; }).length;
+      html += '<button type="button" class="member-pill'+(memberFilter===p.id?" active":"")+'" data-mf="'+p.id+'">'+avatarHtml(p)+esc(p.name)+(open?'<span class="count">'+open+' otvorené</span>':"")+'</button>';
     });
     box.innerHTML = html;
     Array.prototype.forEach.call(box.querySelectorAll("[data-mf]"), function(b){
@@ -781,20 +938,28 @@
     });
   }
 
+  function whoHtml(ev){
+    var ps = peopleOf(ev);
+    var html = ps.slice(0,2).map(function(p){
+      return '<span class="who" style="background:'+colorDot(p.colorId||"violet")+';color:#fff" title="'+esc(p.name)+'">'+esc(p.initial)+'</span>';
+    }).join("");
+    if(ps.length>2) html += '<span class="who" style="background:var(--muted);color:#fff" title="'+esc(ps.slice(2).map(function(p){ return p.name; }).join(", "))+'">+'+(ps.length-2)+'</span>';
+    return html;
+  }
   function chipHtml(ev){
-    var c = colorOf(ev); var p = personOf(ev.person);
+    var c = colorOf(ev);
     if(isTask(ev)){
       return '<span class="chip task'+(ev.done?" done":"")+'" data-ev="'+ev.id+'" draggable="true" style="border-color:'+c.dot+'55">'
         + '<span class="mini-check" role="button" tabindex="0" data-toggle="'+ev.id+'" aria-label="'+(ev.done?"Vrátiť úlohu medzi otvorené":"Označiť úlohu ako hotovú")+'" title="'+(ev.done?"Vrátiť späť":"Hotovo")+'">✓</span>'
         + '<span class="t">'+esc(ev.title)+'</span>'
-        + '<span class="who '+p.id+'" title="'+esc(p.name)+'">'+p.initial+'</span>'
+        + whoHtml(ev)
         + (ev.attachments && ev.attachments.length ? '<span class="clip" title="Prílohy">📎</span>':"")
         + '</span>';
     }
     return '<span class="chip" data-ev="'+ev.id+'" draggable="true" style="background:'+c.bg+'"><span class="dot" style="background:'+c.dot+'"></span>'
       + (ev.start?'<span class="time">'+esc(ev.start)+'</span>':"")
       + '<span class="t">'+esc(ev.title)+'</span>'
-      + '<span class="who '+p.id+'" title="'+esc(p.name)+'">'+p.initial+'</span>'
+      + whoHtml(ev)
       + (ev.attachments && ev.attachments.length ? '<span class="clip" title="Prílohy">📎</span>':"")
       + '</span>';
   }
@@ -854,14 +1019,14 @@
   }
 
   function agendaRow(ev){
-    var p = ev.date.split("-"); var c = colorOf(ev); var person = personOf(ev.person);
+    var p = ev.date.split("-"); var c = colorOf(ev);
     var when = (ev.start? esc(ev.start)+(ev.end?" – "+esc(ev.end):"") : "Celý deň");
     var check = isTask(ev) ? '<button type="button" class="mini-check" data-toggle="'+ev.id+'" aria-label="Prepnúť stav úlohy" style="'+(ev.done?"background:var(--accent);border-color:var(--accent);color:#fff":"")+'">✓</button>' : "";
     return '<div class="agenda-item'+(ev.done?" done":"")+'" data-ev="'+ev.id+'" role="button" tabindex="0">'
       + '<span class="agenda-date"><span class="d">'+(+p[2])+'</span><span class="m">'+MONTHS_SHORT[+p[1]-1]+'</span></span>'
       + '<span class="agenda-main"><h3>'+check+' <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+c.dot+';margin-right:4px"></span>'+esc(ev.title)+'</h3>'
       + '<span class="agenda-meta"><span>'+(isTask(ev)?"☑️ Úloha":"📅 Udalosť")+'</span><span>🕐 '+when+'</span>'
-      + '<span class="person-tag '+person.id+'"><span class="avatar '+person.id+'">'+person.initial+'</span>'+esc(person.name)+'</span>'
+      + peopleTagsHtml(ev)
       + (ev.location?'<span>📍 '+esc(ev.location)+'</span>':"")
       + (ev.attachments&&ev.attachments.length?'<span>📎 '+ev.attachments.length+'</span>':"")
       + (isTask(ev)&&ev.done?'<span class="status-pill done">✓ Hotové</span>':"")
@@ -893,9 +1058,9 @@
     var box = document.getElementById("board");
     var tk = todayKey();
     box.innerHTML = PEOPLE.map(function(p){
-      var tasks = sorted(events.filter(function(e){ return isTask(e) && e.person===p.id; }));
+      var tasks = sorted(events.filter(function(e){ return isTask(e) && peopleIds(e).indexOf(p.id)>-1; }));
       var open = tasks.filter(function(e){ return !e.done; });
-      var html = '<div class="board-col"><div class="board-col-head '+p.id+'"><span class="avatar lg '+p.id+'">'+p.initial+'</span><span class="nm">'+esc(p.name)+'</span><span class="open-count">'+open.length+' otvorené</span></div><div class="board-col-body">';
+      var html = '<div class="board-col"><div class="board-col-head '+p.id+'">'+avatarHtml(p, true)+'<span class="nm">'+esc(p.name)+'</span><span class="open-count">'+open.length+' otvorené</span></div><div class="board-col-body">';
       if(!tasks.length){
         html += '<p class="board-empty">Zatiaľ žiadne úlohy. 🎉</p>';
       } else {
@@ -938,8 +1103,8 @@
     if(!list.length){ sec.style.display = events.length ? "" : "none"; box.innerHTML = '<p style="color:var(--muted);font-size:14px;margin:0">Nič nadchádzajúce.</p>'; if(!events.length) sec.style.display="none"; return; }
     sec.style.display = "";
     box.innerHTML = list.map(function(ev){
-      var c = colorOf(ev); var person = personOf(ev.person);
-      return '<button type="button" class="up-card'+(ev.done?" done":"")+'" data-ev="'+ev.id+'"><span class="up-top"><span class="when" style="color:'+c.dot+'">'+esc(fmtDateSk(ev.date))+(ev.start?" · "+esc(ev.start):"")+'</span><span class="person-tag '+person.id+'"><span class="avatar '+person.id+'">'+person.initial+'</span>'+esc(person.name)+'</span></span><h3>'+(isTask(ev)?"☑️ ":"📅 ")+esc(ev.title)+'</h3>'+(ev.location?'<p>📍 '+esc(ev.location)+'</p>':(ev.notes?'<p>'+esc(ev.notes)+'</p>':""))+'</button>';
+      var c = colorOf(ev);
+      return '<button type="button" class="up-card'+(ev.done?" done":"")+'" data-ev="'+ev.id+'"><span class="up-top"><span class="when" style="color:'+c.dot+'">'+esc(fmtDateSk(ev.date))+(ev.start?" · "+esc(ev.start):"")+'</span>'+peopleTagsHtml(ev)+'</span><h3>'+(isTask(ev)?"☑️ ":"📅 ")+esc(ev.title)+'</h3>'+(ev.location?'<p>📍 '+esc(ev.location)+'</p>':(ev.notes?'<p>'+esc(ev.notes)+'</p>':""))+'</button>';
     }).join("");
     bindItems(box);
   }
@@ -956,19 +1121,91 @@
   }
   function buildPersonPicker(){
     var box = document.getElementById("personPicker"); box.innerHTML = "";
+    formPeople = formPeople.filter(function(id){
+      if(id==="rodina") return true;
+      return PEOPLE.some(function(p){ return p.id===id; });
+    });
+    if(!formPeople.length) formPeople = ["rodina"];
     PEOPLE.forEach(function(p){
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "person-pick "+p.id+(formPerson===p.id?" active":"");
-      b.innerHTML = '<span class="avatar '+p.id+'">'+p.initial+'</span>'+esc(p.name);
-      b.addEventListener("click", function(){
-        formPerson = p.id;
+      var active = formPeople.indexOf(p.id)>-1;
+      b.className = "person-pick "+p.id+(active?" active":"");
+      if(active){ var cc = colorOf({color:p.colorId||"violet"}); b.style.borderColor = cc.dot; b.style.background = cc.bg; }
+      b.innerHTML = avatarHtml(p)+esc(p.name)+(p.custom?' <span class="del" title="Zmazať člena">✕</span>':"");
+      b.addEventListener("click", function(e){
+        if(e.target && e.target.classList && e.target.classList.contains("del")){
+          e.stopPropagation();
+          deleteMember(p.id);
+          return;
+        }
+        if(p.id==="rodina"){ formPeople = ["rodina"]; }
+        else {
+          formPeople = formPeople.filter(function(id){ return id!=="rodina"; });
+          var ix = formPeople.indexOf(p.id);
+          if(ix>-1) formPeople.splice(ix,1); else formPeople.push(p.id);
+          if(!formPeople.length) formPeople = ["rodina"];
+        }
         selectedColor = p.colorId;
         buildPersonPicker(); buildSwatches();
       });
       box.appendChild(b);
     });
   }
+  function addMember(name, colorId){
+    name = String(name||"").trim().slice(0,40);
+    if(!name){ toast("Napíš meno člena."); return null; }
+    var m = {id:"member-"+uid(), kind:"member", person:"rodina", people:[], done:false,
+      title:name, date:todayKey(), start:"", end:"", location:"", notes:"",
+      color:colorId||"violet", attachments:[], updatedAt:Date.now()};
+    events.push(m); markDirty(m.id); save(); refreshPeople(); render();
+    toast("Člen "+name+" pridaný a zdieľaný s rodinou.");
+    return m;
+  }
+  function deleteMember(id){
+    var m = null; events.forEach(function(e){ if(e.id===id) m = e; });
+    if(!m) return;
+    formPeople = formPeople.filter(function(x){ return x!==id; });
+    if(!formPeople.length) formPeople = ["rodina"];
+    recordDeleted(id);
+    events = events.filter(function(e){ return e.id!==id; });
+    save(); refreshPeople(); render(); buildPersonPicker();
+    toast("Člen "+m.title+" zmazaný.");
+  }
+  function renderMemberManage(){
+    var box = document.getElementById("memberManage"); if(!box) return;
+    var savedName = "";
+    var oldName = document.getElementById("mmName"); if(oldName) savedName = oldName.value;
+    var customs = customMembers();
+    var html = "";
+    if(!customs.length){
+      html += '<p class="board-empty">Zatiaľ žiadni vlastní členovia. Pridaj napríklad svokru alebo starého otca.</p>';
+    } else {
+      customs.forEach(function(m){
+        html += '<div class="member-row">'+avatarHtml(personOf(m.id))+'<span class="member-name">'+esc(m.title)+'</span><button type="button" class="btn small danger" data-del-member="'+m.id+'">Zmazať</button></div>';
+      });
+    }
+    html += '<div class="add-member-row"><input type="text" id="mmName" placeholder="Nový člen, napr. Svokra" maxlength="40"><select id="mmColor" aria-label="Farba nového člena">'
+      + COLORS.map(function(c){ return '<option value="'+c.id+'"'+(c.id==="violet"?" selected":"")+'>'+esc(c.label)+'</option>'; }).join("")
+      + '</select><button type="button" class="btn small primary" id="mmAddBtn">＋ Pridať člena</button></div>';
+    box.innerHTML = html;
+    var nameEl = document.getElementById("mmName"); if(nameEl) nameEl.value = savedName;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-del-member]"), function(b){
+      b.addEventListener("click", function(){ deleteMember(b.getAttribute("data-del-member")); });
+    });
+    var addBtn = document.getElementById("mmAddBtn");
+    if(addBtn) addBtn.addEventListener("click", function(){
+      var n = document.getElementById("mmName");
+      var c = document.getElementById("mmColor");
+      if(addMember(n.value, c.value)) n.value = "";
+    });
+  }
+  document.getElementById("addMemberBtn").addEventListener("click", function(){
+    var nameEl = document.getElementById("newMemberName");
+    var colorEl = document.getElementById("newMemberColor");
+    var m = addMember(nameEl.value, colorEl.value);
+    if(m){ nameEl.value = ""; formPeople = [m.id]; buildPersonPicker(); }
+  });
   function syncKindUI(){
     document.getElementById("kindEventBtn").classList.toggle("active", formKind==="event");
     document.getElementById("kindTaskBtn").classList.toggle("active", formKind==="task");
@@ -997,7 +1234,11 @@
     editingId = id || null;
     var ev = id ? byId(id) : null;
     formKind = ev ? ev.kind : (kind || "event");
-    formPerson = ev ? ev.person : (person || (memberFilter!=="all" ? memberFilter : "rodina"));
+    formPeople = ev ? peopleIds(ev) : (person ? [person] : (memberFilter!=="all" ? [memberFilter] : ["rodina"]));
+    document.getElementById("repeatBox").style.display = ev ? "none" : "";
+    document.getElementById("fRepeat").value = "none";
+    document.getElementById("fRepeatCount").value = "12";
+    document.getElementById("fRepeatUntil").value = "";
     document.getElementById("formTitle").textContent = ev ? (isTask(ev) ? "Upraviť úlohu" : "Upraviť udalosť") : (formKind==="task" ? "Nová úloha" : "Nová udalosť");
     document.getElementById("fTitle").value = ev ? ev.title : "";
     document.getElementById("fDate").value = ev ? ev.date : (dateKey || todayKey());
@@ -1005,7 +1246,7 @@
     document.getElementById("fStart").value = ev ? (ev.start||"") : "";
     document.getElementById("fEnd").value = ev ? (ev.end||"") : "";
     document.getElementById("fNotes").value = ev ? (ev.notes||"") : "";
-    selectedColor = ev ? (ev.color||"teal") : personOf(formPerson).colorId;
+    selectedColor = ev ? (ev.color||"teal") : personOf(formPeople[0]).colorId;
     pendingFiles = ev && ev.attachments ? ev.attachments.slice() : [];
     document.getElementById("deleteBtn").style.display = ev ? "" : "none";
     document.getElementById("deleteBtn").textContent = ev && isTask(ev) ? "Zmazať úlohu" : "Zmazať udalosť";
@@ -1026,10 +1267,14 @@
     if(!date) return formError("Vyplň dátum.");
     if(start && end && end < start) return formError("Čas „do“ je skôr ako čas „od“.");
     var prev = editingId ? byId(editingId) : null;
+    var ids = formPeople.slice();
+    if(!ids.length) ids = ["rodina"];
     var data = {
       id: editingId || uid(),
       kind: formKind,
-      person: formPerson,
+      person: ids.length===1 ? ids[0] : "rodina",
+      people: ids,
+      repeatGroup: (prev && prev.repeatGroup) || "",
       done: (prev && formKind==="task") ? prev.done : false,
       title: title, date: date, start: start, end: end,
       location: document.getElementById("fLocation").value.trim(),
@@ -1040,12 +1285,34 @@
     };
     if(editingId){
       events = events.map(function(ev){ return ev.id===editingId ? data : ev; });
-    } else events.push(data);
-    markDirty(data.id);
+      markDirty(data.id);
+    } else {
+      var repMode = document.getElementById("fRepeat").value;
+      if(repMode === "none"){
+        events.push(data); markDirty(data.id);
+      } else {
+        var countVal = parseInt(document.getElementById("fRepeatCount").value, 10);
+        if(!countVal || countVal < 2) countVal = 12;
+        if(countVal > 52) countVal = 52;
+        var untilVal = document.getElementById("fRepeatUntil").value || "";
+        var total = untilVal ? 52 : countVal;
+        var dates = repeatDates(date, repMode, total, untilVal);
+        var group = uid();
+        dates.forEach(function(dk){
+          var item = {};
+          for(var k in data) item[k] = data[k];
+          item.id = uid(); item.date = dk; item.repeatGroup = group;
+          events.push(item); markDirty(item.id);
+        });
+        data = null;
+      }
+    }
     save();
     var p = date.split("-"); cursor = new Date(+p[0], +p[1]-1, 1);
     closeOverlay("formOverlay"); render();
-    toast(editingId ? "Uložené." : (formKind==="task" ? "Úloha pridaná pre "+personOf(formPerson).name+"." : "Udalosť pridaná."));
+    if(editingId) toast("Uložené.");
+    else if(document.getElementById("fRepeat").value !== "none") toast("Opakujúca sa položka vytvorená.");
+    else toast(formKind==="task" ? "Úloha pridaná pre "+peopleOf({people:ids}).map(function(x){ return x.name; }).join(", ")+"." : "Udalosť pridaná.");
   });
 
   document.getElementById("fFiles").addEventListener("change", function(e){
@@ -1077,7 +1344,7 @@
   function openDetail(id){
     var ev = byId(id); if(!ev) return;
     detailId = id;
-    var c = colorOf(ev); var person = personOf(ev.person);
+    var c = colorOf(ev);
     document.getElementById("detailTitle").textContent = ev.title;
     document.getElementById("detailColor").style.background = c.dot;
     var when = fmtDateSk(ev.date) + (ev.start ? " · " + ev.start + (ev.end ? " – " + ev.end : "") : " · celý deň");
@@ -1088,8 +1355,9 @@
       else statusHtml = '<span class="status-pill">Otvorená úloha</span>';
     } else statusHtml = '<span class="status-pill">Udalosť</span>';
     var html = '<div><span class="k">Kedy</span><span style="text-transform:capitalize">'+esc(when)+'</span></div>'
-      + '<div><span class="k">'+(isTask(ev)?"Pre koho":"Koho")+'</span><span class="person-tag '+person.id+'"><span class="avatar '+person.id+'">'+person.initial+'</span>'+esc(person.name)+'</span></div>'
+      + '<div><span class="k">'+(isTask(ev)?"Pre koho":"Koho")+'</span>'+peopleTagsHtml(ev)+'</div>'
       + '<div><span class="k">Stav</span>'+statusHtml+'</div>';
+    if(ev.repeatGroup) html += '<div><span class="k">Opakovanie</span><span>Opakujúca sa položka – úprava mení len túto jednu.</span></div>';
     if(ev.location) html += '<div><span class="k">Kde</span><span>'+esc(ev.location)+'</span></div>';
     document.getElementById("detailMeta").innerHTML = html;
     var notes = document.getElementById("detailNotes");
@@ -1162,7 +1430,7 @@
       var d = ev.date.replace(/-/g,"");
       var dt = ev.start ? d+"T"+ev.start.replace(":","")+"00" : d;
       var dtEnd = ev.end ? d+"T"+ev.end.replace(":","")+"00" : dt;
-      var desc = (isTask(ev) ? "Úloha pre: " : "Pre: ") + personOf(ev.person).name + (ev.notes ? "\n" + ev.notes : "");
+      var desc = (isTask(ev) ? "Úloha pre: " : "Pre: ") + peopleOf(ev).map(function(p){ return p.name; }).join(", ") + (ev.notes ? "\n" + ev.notes : "");
       out.push("BEGIN:VEVENT","UID:"+ev.id+"@rodinny-kalendar","DTSTART:"+dt,"DTEND:"+dtEnd,
         "SUMMARY:"+icsEscape(ev.title),
         ev.location ? "LOCATION:"+icsEscape(ev.location) : "",
@@ -1174,7 +1442,7 @@
   }
   document.getElementById("icsBtn").addEventListener("click", function(){
     if(!events.length){ toast("Zatiaľ tu nič nie je na export."); return; }
-    download("rodinny-kalendar.ics", makeIcs(sorted(events)), "text/calendar");
+    download("rodinny-kalendar.ics", makeIcs(sorted(visibleEvents())), "text/calendar");
     toast("Súbor rodinny-kalendar.ics stiahnutý – otvoríš ho v Google aj Apple Kalendári.");
   });
   document.getElementById("exportBtn").addEventListener("click", function(){
@@ -1194,6 +1462,7 @@
         var ids = {}; events.forEach(function(ev){ ids[ev.id]=1; });
         var added = 0;
         cleaned.forEach(function(ev){ if(!ids[ev.id]){ events.push(ev); markDirty(ev.id); added++; } });
+        refreshPeople();
         save(); render();
         toast(added ? ("Načítaných "+added+" nových položiek.") : "V súbore neboli žiadne nové položky.");
       }catch(err){ toast("Súbor sa nepodarilo načítať – nie je to platná záloha kalendára."); }
